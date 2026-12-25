@@ -540,3 +540,20 @@ fn break_stops_a_program() {
     assert_eq!(s.c.basic_line(), None);
     shows(&*s.c, "D/10");
 }
+
+/// Nor is a program that's waiting for a key loading.
+#[test]
+fn waiting_for_a_key_is_not_loading() {
+    let mut c = on(Model::Zx81);
+    // LOOP: CALL KEYBOARD: LD A,L: INC A: JR Z,LOOP, and the same without the ROM.
+    for code in [&[0xCDu8, 0xBB, 0x02, 0x7D, 0x3C, 0x28, 0xF9][..], &[0xAF, 0xDB, 0xFE, 0x2F, 0xE6, 0x1F, 0x28, 0xF8]] {
+        for (i, b) in code.iter().enumerate() {
+            c.poke(0x4300 + i as u32, *b);
+        }
+        c.set_register("pc", 0x4300);
+        for _ in 0..30 {
+            run(&mut *c, 0.1);
+            assert_eq!(c.lights() & 0x81, 0);
+        }
+    }
+}

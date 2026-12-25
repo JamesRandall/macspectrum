@@ -455,3 +455,27 @@ fn network_programs() {
         }
     }
 }
+
+/// A program that looks at the keyboard as fast as it can isn't loading, though the ROM's looks in between count in B.
+#[test]
+fn waiting_for_a_key_is_not_loading() {
+    for m in SPECTRUMS {
+        let mut s = on(m);
+        // With a tape in, which it would start.
+        let p = temp(&format!("{}-wait.tap", m.info().id));
+        std::fs::write(&p, tape::code_tap("TEST", 40_000, 40_000, &[0xC9])).unwrap();
+        s.command("open", &json!({"path": p, "start": false})).unwrap();
+        // LOOP: XOR A: IN A,($FE): CPL: AND 31: JR Z,LOOP
+        for (i, b) in [0xAFu8, 0xDB, 0xFE, 0x2F, 0xE6, 0x1F, 0x28, 0xF8].iter().enumerate() {
+            s.c.poke(0x6000 + i as u32, *b);
+        }
+        s.c.set_register("pc", 0x6000);
+        for _ in 0..50 {
+            run(&mut s, 0.1);
+            assert_eq!(s.c.lights() & 0x81, 0, "{m:?}");
+        }
+        assert!((0x38..0x6008).contains(&s.c.pc()), "{m:?} went elsewhere: {:X}", s.c.pc());
+        assert!(s.c.deck().is_some_and(|d| d.tape.is_some()), "{m:?}: the tape isn't in");
+        let _ = std::fs::remove_file(p);
+    }
+}

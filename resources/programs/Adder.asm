@@ -21,6 +21,9 @@ start:  ld a,2
         xor a
         out ($fe),a
         ld (best),a
+        ld a,7
+        ld ($5c48),a            ; BORDCR: the ROM's beeps leave the border black
+        xor a
         ld (best+1),a
 
 title:  call board

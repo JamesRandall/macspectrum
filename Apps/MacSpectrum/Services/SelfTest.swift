@@ -173,6 +173,13 @@ enum SelfTest {
         await wait(0.6)
         check("has the variables", d.variables.contains { $0.name.hasPrefix("n") }, "\(d.variables.map(\.name))")
         shoot(.debugger, "debugger-basic")
+        // (It showed memory that wasn't there any more, and crashed.)
+        if let w = NSApp.windows.first(where: { $0.identifier?.rawValue.hasPrefix(Windows.ID.debugger.rawValue) == true && $0.isVisible }) {
+            let was = w.frame.size
+            for h in [1000.0, 620, 900, 600] { w.setContentSize(CGSize(width: was.width, height: h)); await wait(0.3) }
+            w.setFrame(CGRect(origin: w.frame.origin, size: was), display: true)
+            check("the debugger can be resized", d.memory.count == d.memoryRows * 16, "\(d.memory.count) bytes, \(d.memoryRows) rows")
+        }
         check("no debugger errors", d.error == nil, d.error ?? "")
         d.showsBasic = false
         Windows.open(.graphics); await wait(0.8); shoot(.graphics)

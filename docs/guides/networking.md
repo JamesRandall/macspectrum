@@ -37,6 +37,8 @@ And on station 2, to hear it from station 1:
 
 Whole programs go with `SAVE *"n";2` and `LOAD *"n";1`. Station 0 is everyone: what’s sent there goes to every machine that’s listening to station 0. Nobody acknowledges a broadcast, so they have to be listening first.
 
+A program that starts itself after `LOAD *"n"` should `PRINT` something before it uses PAPER, INK or the like. Until it does, they go to the network, not the screen.
+
 On the QL, `NET 1` sets the number, and `neto_2` and `neti_1` are the ways out and in.
 
 ## Keep it

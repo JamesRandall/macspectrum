@@ -229,6 +229,8 @@ private struct MemoryView: View {
     @State private var typed = ""
     @FocusState private var focused: Bool
     private let row = 18.0, cell = 22.0
+    /// (As the window shrinks, SwiftUI can draw a row once more after its memory's gone.)
+    private func byte(_ i: Int) -> UInt8 { d.memory.indices.contains(i) ? d.memory[i] : 0 }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -250,7 +252,7 @@ private struct MemoryView: View {
                         HStack(spacing: 0) {
                             Text(hex4(d.memoryTop &+ UInt32(r * 16))).foregroundStyle(.secondary).frame(width: 56, alignment: .leading)
                             ForEach(0..<16, id: \.self) { c in
-                                let i = r * 16 + c, b = d.memory[i]
+                                let i = r * 16 + c, b = byte(i)
                                 Text(selected == i && !typed.isEmpty ? typed + "_" : String(format: "%02X", b))
                                     .foregroundStyle(d.memoryChanged.contains(i) ? Color.red : b == 0 ? Color.secondary.opacity(0.6) : .primary)
                                     .frame(width: cell, height: row)
@@ -259,7 +261,7 @@ private struct MemoryView: View {
                                     .onTapGesture { selected = i; typed = ""; focused = true }
                                     .padding(.trailing, c % 4 == 3 ? 6 : 0)
                             }
-                            Text(String(d.memory[(r * 16)..<(r * 16 + 16)].map { (32..<127).contains($0) ? Character(UnicodeScalar($0)) : "·" })).foregroundStyle(.secondary).padding(.leading, 6)
+                            Text(String((0..<16).map { byte(r * 16 + $0) }.map { (32..<127).contains($0) ? Character(UnicodeScalar($0)) : "·" })).foregroundStyle(.secondary).padding(.leading, 6)
                         }
                         .frame(height: row)
                     }

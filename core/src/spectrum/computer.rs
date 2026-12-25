@@ -367,7 +367,7 @@ impl Computer for Spectrum {
         let b = &self.bus;
         let now = b.now();
         let near = |t: u64| t > 0 && now < t + 700_000;
-        let mut l = b.tape.running() as u32 | (b.tape.recording as u32) << 1 | (b.typist.busy() as u32) << 5 | ((b.tape.heard > 0) as u32) << 7;
+        let mut l = b.tape.running() as u32 | (b.tape.recording as u32) << 1 | (b.typist.busy() as u32) << 5 | ((b.tape.running() && b.tape.heard > 0) as u32) << 7;
         if b.model == Model::Plus3 {
             l |= (b.fdc.motor as u32) << 6 | (b.fdc.writing as u32) << 4;
             if now < b.fdc.active_until {

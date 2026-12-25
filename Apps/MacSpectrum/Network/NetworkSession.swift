@@ -45,7 +45,8 @@ struct NetworkTemplate: Identifiable {
             50 PRINT "Sending the lesson"
             60 SAVE *"n";0 LINE 100
             70 PRINT : PRINT "Sent. RUN sends it again.": STOP
-            100 BORDER 1: PAPER 1: INK 7: CLS
+            100 PRINT : REM Back to the screen: colours would still go to the network
+            105 BORDER 1: PAPER 1: INK 7: CLS
             110 PRINT AT 0,9;"TODAY'S LESSON"
             120 RANDOMIZE : LET k=2+INT (RND*5)
             130 FOR a=0 TO 60 STEP .15
@@ -53,7 +54,7 @@ struct NetworkTemplate: Identifiable {
             150 INK 2+INT (RND*6)
             160 PLOT 128+r*SIN a,84+r*COS (a*k/3)
             170 NEXT a
-            180 GO TO 100
+            180 GO TO 105
             """),
         ] + (0..<3).map { i in
             .init(name: "Pupil \(i + 1)", x: 0.18 + 0.32 * Double(i), y: 0.62, listing: """

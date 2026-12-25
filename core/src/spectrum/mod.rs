@@ -450,6 +450,12 @@ impl Bus {
             }
         } else if now - self.last_look > 5000 {
             self.looks = 0;
+        } else if step != 0 || now - self.last_look < 500 {
+            // (Nor is it one just because the ROM's look at the keyboard, which counts once, comes between a program's own.)
+            self.looks = self.looks.saturating_sub(1);
+            if self.looks == 0 {
+                self.tape.heard = 0;
+            }
         }
         (self.last_look, self.last_b) = (now, b);
     }

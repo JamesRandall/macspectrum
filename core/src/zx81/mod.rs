@@ -412,7 +412,7 @@ impl Computer for Zx81 {
     }
     fn lights(&mut self) -> u32 {
         let b = &self.bus;
-        b.deck.running() as u32 | (b.deck.recording as u32) << 1 | (b.typist.busy() as u32) << 5 | (b.listening as u32) << 7
+        b.deck.running() as u32 | (b.deck.recording as u32) << 1 | (b.typist.busy() as u32) << 5 | ((b.listening && b.deck.running()) as u32) << 7
     }
 
     // MARK: The CPU

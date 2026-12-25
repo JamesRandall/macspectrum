@@ -70,6 +70,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             if !NSApp.windows.contains(where: { $0.isVisible && $0.styleMask.contains(.titled) }) { Self.openFirst() }
         }
         if WhatsNew.shouldShowOnLaunch() { Task { try? await Task.sleep(for: .milliseconds(500)); Windows.open(.whatsNew) } }
+        #if DEBUG
+        if AppSettings.isSelfTest, Screenshots.isOn { return Screenshots.start() }
+        #endif
         if AppSettings.isSelfTest, ProcessInfo.processInfo.environment["MACSPECTRUM_AGENT_SOCKET"] == nil { SelfTest.start() }
     }
     func application(_ a: NSApplication, open urls: [URL]) {
