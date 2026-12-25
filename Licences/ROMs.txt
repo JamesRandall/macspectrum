@@ -1,0 +1,45 @@
+The computers' own programs (resources/roms)
+
+These aren't covered by MacSpectrum's licence, the GPL. They belong to the
+people named here, and come with MacSpectrum on their terms.
+
+
+48.rom, 128.rom, plus2.rom, plus2a.rom, plus3.rom, if1.rom
+
+    Copyright 1982-1987 Sinclair Research Ltd and Amstrad Consumer
+    Electronics plc.
+
+    Amstrad, which bought them, allows them to be given out with emulators,
+    as long as the copyright messages in them aren't changed. The ROMs
+    themselves mustn't be sold, or put in hardware that is.
+
+    What was said:
+    https://github.com/maziac/DeZog/blob/main/documentation/amstrad-rom-permissions.txt
+    https://lists.debian.org/debian-devel/2002/11/msg00656.html
+
+
+zx80.rom, zx81.rom, zx81-550.rom
+
+    Copyright 1980-1981 Nine Tiles, which wrote them for Sinclair.
+
+    They're widely given out, and the collection these came from says it has
+    Nine Tiles' permission. MacSpectrum's authors have not asked for their
+    own: check before giving the app to other people.
+    https://github.com/spectrumforeveryone/zx-roms
+
+
+plusd.rom, disciple.rom
+
+    Copyright Datel Microelectronics, which is reported by the Fuse emulator
+    to allow them to be given out.
+    https://github.com/fuse-emulator/fuse (roms/README.copyright)
+
+
+minerva.rom (the QL)
+
+    Minerva 1.98, by Laurence Reeves and others, under the GNU General Public
+    Licence, version 2: see "Minerva (GPL 2).txt". It's an independent
+    program, run by MacSpectrum and not part of it. This is its source:
+    https://github.com/SinclairQL/Minerva
+    Whoever gives out MacSpectrum has to be able to supply that source too.
+    Sinclair's own QL ROMs aren't included; MacSpectrum can use yours.

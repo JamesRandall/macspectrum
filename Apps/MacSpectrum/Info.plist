@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleExecutable</key><string>MacSpectrum</string>
+    <key>CFBundleIdentifier</key><string>com.accidentalfish.macspectrum</string>
+    <key>CFBundleName</key><string>MacSpectrum</string>
+    <key>CFBundleDisplayName</key><string>MacSpectrum</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>0.1</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
+    <key>CFBundleIconName</key><string>AppIcon</string>
+    <key>LSMinimumSystemVersion</key><string>26.0</string>
+    <key>LSApplicationCategoryType</key><string>public.app-category.entertainment</string>
+    <key>LSSupportsGameMode</key><true/>
+    <key>GCSupportsControllerUserInteraction</key><true/>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSPrincipalClass</key><string>NSApplication</string>
+    <key>NSHumanReadableCopyright</key><string>The computers’ ROMs are their owners’ copyright. MacSpectrum is free under the GPL.</string>
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key><string>MacSpectrum Save State</string>
+            <key>CFBundleTypeRole</key><string>Editor</string>
+            <key>LSHandlerRank</key><string>Owner</string>
+            <key>LSItemContentTypes</key><array><string>com.accidentalfish.macspectrum.state</string></array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>MacSpectrum Network</string>
+            <key>CFBundleTypeRole</key><string>Editor</string>
+            <key>LSHandlerRank</key><string>Owner</string>
+            <key>LSItemContentTypes</key><array><string>com.accidentalfish.macspectrum.network</string></array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>Sinclair Tape Image</string>
+            <key>CFBundleTypeRole</key><string>Editor</string>
+            <key>LSHandlerRank</key><string>Default</string>
+            <key>LSItemContentTypes</key><array><string>com.accidentalfish.macspectrum.tape</string></array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>ZX80 or ZX81 Program</string>
+            <key>CFBundleTypeRole</key><string>Viewer</string>
+            <key>LSHandlerRank</key><string>Default</string>
+            <key>LSItemContentTypes</key><array><string>com.accidentalfish.macspectrum.zx81</string></array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>Spectrum +3 Disc Image</string>
+            <key>CFBundleTypeRole</key><string>Editor</string>
+            <key>LSHandlerRank</key><string>Default</string>
+            <key>LSItemContentTypes</key><array><string>com.accidentalfish.macspectrum.dsk</string></array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>TR-DOS, DISCiPLE or Opus Disc Image</string>
+            <key>CFBundleTypeRole</key><string>Editor</string>
+            <key>LSHandlerRank</key><string>Default</string>
+            <key>LSItemContentTypes</key><array><string>com.accidentalfish.macspectrum.disc</string></array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>Microdrive Cartridge</string>
+            <key>CFBundleTypeRole</key><string>Editor</string>
+            <key>LSHandlerRank</key><string>Default</string>
+            <key>LSItemContentTypes</key><array><string>com.accidentalfish.macspectrum.mdr</string></array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>Spectrum Snapshot</string>
+            <key>CFBundleTypeRole</key><string>Viewer</string>
+            <key>LSHandlerRank</key><string>Default</string>
+            <key>LSItemContentTypes</key><array><string>com.accidentalfish.macspectrum.snapshot</string></array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>BASIC Program</string>
+            <key>CFBundleTypeRole</key><string>Viewer</string>
+            <key>LSHandlerRank</key><string>Alternate</string>
+            <key>LSItemContentTypes</key><array><string>com.accidentalfish.macspectrum.bas</string></array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>Assembly Source</string>
+            <key>CFBundleTypeRole</key><string>Viewer</string>
+            <key>LSHandlerRank</key><string>Alternate</string>
+            <key>LSItemContentTypes</key><array><string>public.assembly-source</string></array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>ZIP or Sound</string>
+            <key>CFBundleTypeRole</key><string>Viewer</string>
+            <key>LSHandlerRank</key><string>None</string>
+            <key>LSItemContentTypes</key><array><string>public.zip-archive</string><string>com.microsoft.waveform-audio</string></array>
+        </dict>
+    </array>
+    <key>UTExportedTypeDeclarations</key>
+    <array>
+        <dict>
+            <key>UTTypeIdentifier</key><string>com.accidentalfish.macspectrum.state</string>
+            <key>UTTypeDescription</key><string>MacSpectrum Save State</string>
+            <key>UTTypeConformsTo</key><array><string>public.data</string></array>
+            <key>UTTypeTagSpecification</key>
+            <dict><key>public.filename-extension</key><array><string>macspectrumstate</string></array></dict>
+        </dict>
+        <dict>
+            <key>UTTypeIdentifier</key><string>com.accidentalfish.macspectrum.network</string>
+            <key>UTTypeDescription</key><string>MacSpectrum Network</string>
+            <key>UTTypeConformsTo</key><array><string>public.data</string></array>
+            <key>UTTypeTagSpecification</key>
+            <dict><key>public.filename-extension</key><array><string>macspectrumnetwork</string></array></dict>
+        </dict>
+    </array>
+    <key>UTImportedTypeDeclarations</key>
+    <array>
+        <dict>
+            <key>UTTypeIdentifier</key><string>com.accidentalfish.macspectrum.tape</string>
+            <key>UTTypeDescription</key><string>Sinclair Tape Image</string>
+            <key>UTTypeConformsTo</key><array><string>public.data</string></array>
+            <key>UTTypeTagSpecification</key>
+            <dict><key>public.filename-extension</key><array><string>tap</string><string>tzx</string><string>csw</string><string>pzx</string></array></dict>
+        </dict>
+        <dict>
+            <key>UTTypeIdentifier</key><string>com.accidentalfish.macspectrum.zx81</string>
+            <key>UTTypeDescription</key><string>ZX80 or ZX81 Program</string>
+            <key>UTTypeConformsTo</key><array><string>public.data</string></array>
+            <key>UTTypeTagSpecification</key>
+            <dict><key>public.filename-extension</key><array><string>p</string><string>81</string><string>o</string><string>80</string><string>p81</string></array></dict>
+        </dict>
+        <dict>
+            <key>UTTypeIdentifier</key><string>com.accidentalfish.macspectrum.dsk</string>
+            <key>UTTypeDescription</key><string>Spectrum +3 Disc Image</string>
+            <key>UTTypeConformsTo</key><array><string>public.data</string></array>
+            <key>UTTypeTagSpecification</key>
+            <dict><key>public.filename-extension</key><array><string>dsk</string><string>edsk</string></array></dict>
+        </dict>
+        <dict>
+            <key>UTTypeIdentifier</key><string>com.accidentalfish.macspectrum.disc</string>
+            <key>UTTypeDescription</key><string>TR-DOS, DISCiPLE or Opus Disc Image</string>
+            <key>UTTypeConformsTo</key><array><string>public.data</string></array>
+            <key>UTTypeTagSpecification</key>
+            <dict><key>public.filename-extension</key><array><string>trd</string><string>scl</string><string>mgt</string><string>opd</string><string>opu</string></array></dict>
+        </dict>
+        <dict>
+            <key>UTTypeIdentifier</key><string>com.accidentalfish.macspectrum.mdr</string>
+            <key>UTTypeDescription</key><string>Microdrive Cartridge</string>
+            <key>UTTypeConformsTo</key><array><string>public.data</string></array>
+            <key>UTTypeTagSpecification</key>
+            <dict><key>public.filename-extension</key><array><string>mdr</string><string>mdv</string></array></dict>
+        </dict>
+        <dict>
+            <key>UTTypeIdentifier</key><string>com.accidentalfish.macspectrum.snapshot</string>
+            <key>UTTypeDescription</key><string>Spectrum Snapshot</string>
+            <key>UTTypeConformsTo</key><array><string>public.data</string></array>
+            <key>UTTypeTagSpecification</key>
+            <dict><key>public.filename-extension</key><array><string>z80</string><string>sna</string><string>szx</string></array></dict>
+        </dict>
+        <dict>
+            <key>UTTypeIdentifier</key><string>com.accidentalfish.macspectrum.bas</string>
+            <key>UTTypeDescription</key><string>BASIC Program</string>
+            <key>UTTypeConformsTo</key><array><string>public.data</string></array>
+            <key>UTTypeTagSpecification</key>
+            <dict><key>public.filename-extension</key><array><string>bas</string></array></dict>
+        </dict>
+    </array>
+</dict>
+</plist>

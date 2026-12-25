@@ -1,0 +1,9 @@
+[
+  {"file": "Adder.asm", "title": "Adder", "detail": "Machine code game", "about": "Eat the apples, and grow. Don’t bite the wall, or yourself. Q, A, O and P, the cursors or a joystick.", "hue": 0.33},
+  {"file": "Lander.bas", "title": "Lander", "detail": "BASIC game", "about": "Set it down gently on the green pad, with fuel to spare. SPACE is the engine; O and P go left and right.", "hue": 0.14},
+  {"file": "Skiing.bas", "title": "Skiing", "detail": "BASIC game, for a ZX81", "about": "Stay between the trees as they close in. 5 goes left and 8 goes right.", "hue": 0.55, "model": "zx81"},
+  {"file": "Rainbow.asm", "title": "Rainbow", "detail": "Machine code", "about": "More colours in the border than there should be, by keeping in step with the beam. A good one to look at in the debugger.", "hue": 0.85, "model": "48k"},
+  {"file": "Harmonograph.bas", "title": "Harmonograph", "detail": "BASIC", "about": "Two pendulums and a pen, drawing a different figure each time.", "hue": 0.6},
+  {"file": "Round.bas", "title": "Round", "detail": "BASIC, for a 128", "about": "Frère Jacques in three parts, with PLAY and the 128’s sound chip.", "hue": 0.05, "model": "128k"},
+  {"file": "Garden.bas", "title": "Garden", "detail": "SuperBASIC, for a QL", "about": "Plants made of smaller plants: a short procedure that calls itself, which few home computers’ BASICs could do in 1984.", "hue": 0.38, "model": "ql"}
+]

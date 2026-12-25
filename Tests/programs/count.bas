@@ -1,0 +1,9 @@
+10 LET score=0
+20 GO SUB 100
+30 IF score<5 THEN GO TO 20
+40 PRINT "DONE"
+50 PRINT nothing
+60 STOP
+100 LET score=score+1
+110 PRINT score
+120 RETURN

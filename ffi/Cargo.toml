@@ -1,0 +1,13 @@
+[package]
+name = "sinclair-ffi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "sinclair"
+crate-type = ["staticlib"]
+
+[dependencies]
+sinclair-core = { path = "../core" }
+serde_json = "1"

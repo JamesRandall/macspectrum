@@ -1,0 +1,10 @@
+[package]
+name = "sinclair-core"
+description = "Sinclair computers from the ZX80 to the QL: no UI, clocks or threads"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde_json = "1"
+flate2 = "1"
