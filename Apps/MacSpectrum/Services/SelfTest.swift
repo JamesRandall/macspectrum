@@ -61,13 +61,23 @@ enum SelfTest {
         w.close()
     }
 
+    private static func strike(_ code: UInt16, _ character: Int, shift: Bool = false, in id: Windows.ID) {
+        guard let w = NSApp.windows.first(where: { $0.identifier?.rawValue.hasPrefix(id.rawValue) == true && $0.isVisible }) else { return check("there's a window for the key", false, id.rawValue) }
+        if !w.isKeyWindow { w.makeKeyAndOrderFront(nil) }
+        let c = String(UnicodeScalar(UInt32(character))!)
+        if let e = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: shift ? [.function, .shift] : .function, timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: w.windowNumber, context: nil, characters: c, charactersIgnoringModifiers: c, isARepeat: false, keyCode: code) { NSApp.postEvent(e, atStart: false) }
+    }
+
+    /// With MACSPECTRUM_SELFTEST_KEYS set, it comes to the front for a moment to try the debugger's keys. Otherwise it never takes the keyboard.
+    private static var takingKeys = false
+
     static func start() {
         for w in NSApp.windows { hide(w) }
         for n in [NSWindow.didBecomeKeyNotification, NSWindow.didUpdateNotification, NSWindow.didChangeOcclusionStateNotification] {
             NotificationCenter.default.addObserver(forName: n, object: nil, queue: .main) { n in MainActor.assumeIsolated { if let w = n.object as? NSWindow, w.alphaValue > 0 { hide(w) } } }
         }
         // (macOS can pick it when something else quits. It gives the keyboard straight back.)
-        NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in MainActor.assumeIsolated { NSApp.deactivate() } }
+        NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in MainActor.assumeIsolated { if !takingKeys { NSApp.deactivate() } } }
         // Whatever happens, it isn't left running.
         Task { await wait(100); check("finished in time", false); exit(1) }
         Task {
@@ -161,9 +171,31 @@ enum SelfTest {
         let pc = d.pc
         d.step("into")
         check("steps", await until(2) { m.paused && d.pc != pc }, hex4(d.pc))
+        let next = d.pc
         await wait(0.2)
         d.goBack("back")
         check("steps back", await until(2) { d.pc == pc }, "\(hex4(d.pc)) and \(hex4(pc))")
+        await wait(0.3)
+        // By their keys, which only differ by Shift.
+        if ProcessInfo.processInfo.environment["MACSPECTRUM_SELFTEST_KEYS"] != nil {
+            takingKeys = true
+            NSApp.setActivationPolicy(.regular)
+            await wait(0.3)
+            NSApp.activate(ignoringOtherApps: true)
+            await wait(0.5)
+            strike(98, NSF7FunctionKey, in: .debugger)
+            check("F7 steps into", await until(2) { m.paused && d.pc == next }, "\(hex4(d.pc)) and \(hex4(next)), \(NSApp.isActive ? "in front" : "not in front")")
+            await wait(0.3)
+            strike(98, NSF7FunctionKey, shift: true, in: .debugger)
+            check("and ⇧F7 back", await until(2) { m.paused && d.pc == pc }, "\(hex4(d.pc)) and \(hex4(pc))")
+            await wait(0.3)
+            let then = m.host?.published.now ?? 0
+            strike(101, NSF9FunctionKey, in: .debugger)
+            check("F9 runs to the next frame", await until(2) { m.paused && m.host?.published.now ?? 0 > then })
+            takingKeys = false
+            NSApp.setActivationPolicy(.accessory)
+            NSApp.deactivate()
+        }
         await wait(0.4)
         shoot(.debugger)
         d.run("delete_breakpoint", ["all": true])

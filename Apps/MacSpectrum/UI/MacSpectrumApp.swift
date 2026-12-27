@@ -233,7 +233,7 @@ struct DebugCommands: Commands {
             Group {
                 Button(machine.paused ? "Continue" : "Break") { machine.togglePause() }.keyboardShortcut("y", modifiers: [.command, .control])
                 Button("Step Over") { machine.debugger.stepOver() }.key(NSF6FunctionKey)
-                Button("Step Into") { machine.debugger.stepInto() }.key(NSF7FunctionKey)
+                Button("Step Into") { machine.debugger.f7(back: false) }.key(NSF7FunctionKey)
                 Button("Step Out") { machine.debugger.stepOut() }.key(NSF8FunctionKey)
                 Menu("Step By") {
                     Button("Source Line") { machine.debugger.step("line_over") }
@@ -242,8 +242,8 @@ struct DebugCommands: Commands {
                     Button("Interrupt") { machine.debugger.step("interrupt") }
                 }
                 Divider()
-                Button("Step Back") { machine.debugger.goBack("back") }.key(NSF7FunctionKey, .shift)
-                Button("Run Backwards to Breakpoint") { machine.debugger.goBack("reverse_continue") }.key(NSF5FunctionKey, .shift)
+                Button("Step Back") { machine.debugger.f7(back: true) }.key(NSF7FunctionKey, .shift)
+                Button("Run Backwards to Breakpoint") { machine.debugger.shiftF5() }.key(NSF5FunctionKey, .shift)
                 Divider()
                 Button("Load Symbols…") { machine.debugger.loadSymbols() }
             }.disabled(!machine.isOn)

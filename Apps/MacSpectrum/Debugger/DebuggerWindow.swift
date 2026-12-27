@@ -46,32 +46,34 @@ struct DebuggerPanes: View {
         .overlay { if !machine.isOn { ContentUnavailableView { Label("Nothing’s switched on", systemImage: "power") } actions: { Button("Switch On") { Fleet.shared.new() } }.background(.background) } }
     }
 
+    // (The Debug menu has these keys too, but it can still think there's nothing on, and then they'd do nothing.)
+    private static func f(_ n: Int) -> KeyEquivalent { KeyEquivalent(Character(UnicodeScalar(NSF1FunctionKey + n - 1)!)) }
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .principal) {
             Picker("Show", selection: $d.showsBasic) { Text("Machine Code").tag(false); Text("BASIC").tag(true) }.pickerStyle(.segmented).help("The CPU’s program, or BASIC’s")
         }
         ToolbarItemGroup {
-            Button { d.goBack("reverse_continue") } label: { Label("Reverse", systemImage: "backward.end.fill") }.help("Run backwards to the last breakpoint")
-            Button { d.goBack("back") } label: { Label("Step Back", systemImage: "arrow.uturn.backward") }.help("Back one instruction")
+            Button { d.shiftF5() } label: { Label("Reverse", systemImage: "backward.end.fill") }.keyboardShortcut(Self.f(5), modifiers: .shift).help("Run backwards to the last breakpoint (⇧F5)")
+            Button { d.f7(back: true) } label: { Label("Step Back", systemImage: "arrow.uturn.backward") }.keyboardShortcut(Self.f(7), modifiers: .shift).help("Back one instruction (⇧F7)")
         }
         ToolbarItem {
             Button { machine.togglePause() } label: { Label(machine.paused ? "Continue" : "Pause", systemImage: machine.paused ? "play.fill" : "pause.fill") }
                 .help(machine.paused ? "Continue" : "Pause")
         }
         ToolbarItemGroup {
-            Button { d.stepOver() } label: { Label("Step Over", systemImage: "arrow.turn.up.right") }.help("Step over calls")
-            Button { d.stepInto() } label: { Label("Step Into", systemImage: "arrow.down.to.line") }.help("One instruction")
-            Button { d.stepOut() } label: { Label("Step Out", systemImage: "arrow.up.to.line") }.help("Run until this routine returns")
+            Button { d.stepOver() } label: { Label("Step Over", systemImage: "arrow.turn.up.right") }.keyboardShortcut(Self.f(6), modifiers: []).help("Step over calls (F6)")
+            Button { d.f7(back: false) } label: { Label("Step Into", systemImage: "arrow.down.to.line") }.keyboardShortcut(Self.f(7), modifiers: []).help("One instruction (F7)")
+            Button { d.stepOut() } label: { Label("Step Out", systemImage: "arrow.up.to.line") }.keyboardShortcut(Self.f(8), modifiers: []).help("Run until this routine returns (F8)")
+            Button { d.step("frame") } label: { Label("Next Frame", systemImage: "forward.frame") }.keyboardShortcut(Self.f(9), modifiers: []).help("Run to the next frame (F9)")
             Menu {
                 Button("Next Source Line") { d.step("line_over") }
                 Button("Into Source Line") { d.step("line") }
                 Divider()
-                Button("Next Frame") { d.step("frame") }
                 Button("Next Scanline") { d.step("scanline") }
                 Button("Next Interrupt") { d.step("interrupt") }
                 Divider()
                 Button("Next BASIC Statement") { d.step("basic") }.disabled(d.basicLine == 0)
-            } label: { Label("More Steps", systemImage: "forward.frame") }.help("Other ways to step")
+            } label: { Label("More Steps", systemImage: "ellipsis") }.help("Other ways to step")
         }
         ToolbarItem { Button { d.show(d.pc) } label: { Label("Show PC", systemImage: "scope") }.help("Show where it is") }
         ToolbarItem {
