@@ -2,6 +2,11 @@
 
 <!-- "## version — date", then a line for each thing. The app shows this after an update. -->
 
+## 0.1.1 — December 2026
+
+- An AI agent, or an editor, that goes before it’s been answered no longer ends the app.
+- In the debugger, F5 to F9 always do what they should, F7 stepping forwards and ⇧F7 back. Next Frame has a button of its own.
+
 ## 0.1 — December 2026
 
 - Every Sinclair computer, each in a window of its own: ZX80, ZX81, Timex Sinclair 1000, ZX Spectrum 16K, 48K, Spectrum+, 128, +2, +2A and +3, and the QL.
