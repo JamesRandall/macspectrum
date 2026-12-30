@@ -147,6 +147,12 @@ scripts/screenshots.sh    # takes this page's pictures again
 
 The Z80 passes ZEXALL and Patrik Rak's z80test, and with `SST_DIR` set to a copy of [SingleStepTests' Z80 tests](https://github.com/SingleStepTests/z80), all of those. The 68008 passes SingleStepTests' 68000 tests, but for those its authors list as disputed.
 
-## Licence
+## Licensing
+
+This project is publicly distributed under the GNU General Public License, version 3 or later.
+
+James Randall, as copyright holder, retains the right to distribute and license his original code under alternative terms, including incorporation into proprietary commercial products published under the Playable Things brand.
+
+Third-party components remain subject to their respective licences. This statement does not alter the rights granted to recipients under the GNU General Public License.
 
 GPL 3, for everything but the ROMs. Those are their owners'.
