@@ -2,9 +2,9 @@
 
 # MacSpectrum
 
-**Every Sinclair computer, from the ZX80 to the QL, on your Mac.**
+**Every Sinclair computer, from the ZX80 to the QL, on your Mac or on Linux.**
 
-A native app in Swift, around emulators in Rust.
+A native app in Swift for each (SwiftUI and Metal, or GTK 4 and libadwaita), around emulators in Rust.
 
 <img src="docs/images/welcome.png" width="820" alt="The welcome screen: a timeline of every Sinclair computer from 1980 to 1987, and ways in to the Game Library, the debugger and the Network Studio">
 
@@ -120,6 +120,17 @@ DEV=1 scripts/build-app.sh    # quicker to build, a little slower to run
 
 If the build says `actool isn't working`, run `xcodebuild -runFirstLaunch` once. Until then the app has a plain icon, not a layered one.
 
+### On Linux
+
+MacSpectrum is a GNOME app on Linux, with the same core, library, debugger, Network Studio and agent tools. Releases have a `.deb` for Ubuntu and Debian (26.04's libraries or later) and a `.tar.xz` with an installer for others, for Intel and Arm. To build it you need Swift 6.2, Rust, GTK 4 and libadwaita:
+
+```sh
+scripts/linux-deps.sh           # what it builds against
+scripts/install-linux.sh        # builds it, and installs it in ~/.local
+```
+
+Shortcuts use Alt where the guides have ⌘, as Ctrl is a key of the computers' own: SYMBOL SHIFT, or the QL's CTRL. The guides in the app have the right ones. [docs/linux.md](docs/linux.md) has the rest.
+
 ## Finding your way around
 
 The guides are in the app's Help menu, and here: [getting started](docs/guides/getting-started.md), [machines](docs/guides/machines.md), [games](docs/guides/games.md), [hardware](docs/guides/hardware.md), [keyboard](docs/guides/keyboard.md), [debugging](docs/guides/debugging.md), [networking](docs/guides/networking.md), [agents](docs/guides/agents.md), [VS Code](docs/guides/vscode.md) and [shortcuts](docs/guides/shortcuts.md).
@@ -131,7 +142,8 @@ And in the source:
 | `core` | The emulator, debugger, assembler and file formats. No clocks, threads or windows: the same input always gives the same result |
 | `ffi`, `Apps/SinclairKit` | The core for C, and that for Swift |
 | `cli` | `macspectrum-cli`: runs things, takes pictures, lists BASIC, looks in tapes and discs |
-| `Apps/MacSpectrum` | The app |
+| `Apps/MacSpectrum` | The app; its Linux interface is in `Linux/` |
+| `Apps/System` | The libraries it uses on Linux |
 | `Tools/SinclairAgent`, `Tools/macspectrum-mcp` | The MCP server and debug adapter |
 | `resources/programs` | The included programs |
 

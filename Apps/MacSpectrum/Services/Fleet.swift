@@ -1,5 +1,6 @@
+import Foundation
+import Observation
 import SinclairKit
-import SwiftUI
 
 /// Every machine there is, and which is in front: the one the menus, the tool
 /// windows, the controllers and the agents work.
@@ -56,38 +57,15 @@ final class Fleet {
     func show() { if front.isOn { Windows.openMachine(front) } else { new() } }
 }
 
-/// The app's windows, opened from anywhere.
+/// The app's windows, opened from anywhere. (Opened and closed by UI/Windows.swift on the Mac, and by Linux/App.swift.)
 @MainActor
 enum Windows {
     enum ID: String, CaseIterable {
         case welcome, console, library, tape, drives, hardware, keyboard, printer, debugger, graphics, agentSetup = "mcp-setup", agentLog = "mcp-log", whatsNew = "whats-new", guide, network
     }
-    private static var action: OpenWindowAction?
-    private static var dismissal: DismissWindowAction?
-    static func adopt(_ open: OpenWindowAction, _ dismiss: DismissWindowAction) {
-        let first = action == nil
-        (action, dismissal) = (open, dismiss)
-        if first { Task { AppDelegate.ready() } }
-    }
-    static func open(_ id: ID) {
-        // (Whatever machine there is, or a new one.)
-        if id == .console { return Fleet.shared.show() }
-        if id == .guide { return guide() }
-        action?(id: id.rawValue)
-        activate()
-    }
-    static func guide(_ page: String = "getting-started") {
-        GuideWindow.wanted = page
-        NotificationCenter.default.post(name: GuideWindow.turn, object: nil)
-        action?(id: ID.guide.rawValue)
-        activate()
-    }
-    static func openMachine(_ m: Machine) {
-        action?(id: ID.console.rawValue, value: m.id)
-        activate()
-    }
-    static func closeMachine(_ m: Machine) { dismissal?(id: ID.console.rawValue, value: m.id) }
-    static func close(_ id: ID) { dismissal?(id: id.rawValue) }
-    /// (A self-test doesn't get in the user's way.)
-    private static func activate() { if !AppSettings.isSelfTest { NSApp.activate() } }
+}
+
+extension Model {
+    /// Its name, where there's less room for it.
+    var short: String { name.replacingOccurrences(of: "ZX Spectrum", with: "Spectrum").replacingOccurrences(of: "Sinclair QL", with: "QL").replacingOccurrences(of: "Timex Sinclair 1000", with: "TS1000") }
 }

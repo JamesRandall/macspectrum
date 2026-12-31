@@ -1,7 +1,7 @@
 import Foundation
+import Observation
 import SinclairAgent
 import SinclairKit
-import SwiftUI
 
 /// What agents have done here.
 @MainActor @Observable

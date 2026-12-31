@@ -1,6 +1,8 @@
 import Foundation
-import QuartzCore
 import SinclairKit
+#if os(macOS)
+import QuartzCore
+#endif
 
 /// Runs a computer on a thread: its own, or one shared with the others on its
 /// network. Everything else talks to it with `send` and `ask`, whose closures
@@ -77,17 +79,28 @@ final class EmulatorHost: @unchecked Sendable {
     private func locked<T>(_ f: () -> T) -> T { condition.lock(); defer { condition.unlock() }; return f() }
     var published: Published { locked { state } }
 
-    func send(_ body: @escaping (Sinclair) -> Void) { locked { commands.append(body); condition.signal() } }
+    /// Says whether there's anybody to hear: not once it's been switched off.
+    @discardableResult func send(_ body: @escaping (Sinclair) -> Void) -> Bool {
+        locked {
+            guard !ended else { return false }
+            commands.append(body)
+            condition.signal()
+            return true
+        }
+    }
+    private static let off = SinclairError("The computer’s been switched off.")
     /// Waits for the answer: not from the emulation thread.
     func ask<T>(_ body: @escaping (Sinclair) throws -> T) throws -> T {
         let done = DispatchSemaphore(value: 0)
         var r: Result<T, Error>!
-        send { s in r = Result { try body(s) }; done.signal() }
+        guard send({ s in r = Result { try body(s) }; done.signal() }) else { throw Self.off }
         done.wait()
         return try r.get()
     }
     func answer<T: Sendable>(_ body: @escaping @Sendable (Sinclair) throws -> T) async throws -> T {
-        try await withCheckedThrowingContinuation { c in send { s in c.resume(with: Result { try body(s) }) } }
+        try await withCheckedThrowingContinuation { c in
+            if !send({ s in c.resume(with: Result { try body(s) }) }) { c.resume(throwing: Self.off) }
+        }
     }
 
     var isPaused: Bool {
@@ -118,7 +131,7 @@ final class EmulatorHost: @unchecked Sendable {
     func advance(seconds: Double, input: Keys?) -> [String: Any]? {
         let done = DispatchSemaphore(value: 0)
         var why: [String: Any]?
-        send { [self] s in
+        let sent = send { [self] s in
             locked {
                 agentInput = input
                 // (Its mouse moves are signed, right and down, and go in with the Mac's.)
@@ -126,7 +139,7 @@ final class EmulatorHost: @unchecked Sendable {
                 agentRun = (s.now + UInt64(max(0, seconds) * s.hz), { why = $0; done.signal() })
             }
         }
-        done.wait()
+        if sent { done.wait() }
         return why
     }
     /// Ends that early.
@@ -153,9 +166,12 @@ final class EmulatorHost: @unchecked Sendable {
         if stop {
             noteWrites()
             saveDrives()
-            finishAgentRun(nil)
-            locked { ended = true; condition.broadcast() }
-            return false
+            // Whoever asked while it was finishing gets an answer; and after that, nobody can ask.
+            while true {
+                let late = locked { let t = commands; commands.removeAll(); if t.isEmpty { ended = true; condition.broadcast() }; return t }
+                if late.isEmpty { finishAgentRun(nil); return false }
+                for c in late { c(s) }
+            }
         }
         if !todo.isEmpty {
             model = s.model
@@ -195,7 +211,9 @@ final class EmulatorHost: @unchecked Sendable {
         let t = CACurrentMediaTime()
         let lights = s.lights
         if lights.contains(.typing) || hurryTapes && lights.contains(.loadingTape) { hurryUntil = t + 0.05 }
-        let hurrying = t < hurryUntil && recorder == nil
+        // (Not while a key's held: a tap would last long enough there to repeat.)
+        let noKeys = pressed.rows.allSatisfy { $0 == 0 }
+        let hurrying = t < hurryUntil && recorder == nil && noKeys
         let fast = limitless || hurrying
 
         let n = s.takeAudio(&sound)

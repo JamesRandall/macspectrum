@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 /// Twenty-five to look for in the loft. It's a guide, not a shop: each
 /// lights up when the user's own copy of it is in the library.

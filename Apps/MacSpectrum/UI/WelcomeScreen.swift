@@ -48,7 +48,7 @@ struct WelcomeScreen: View {
                 Text("Every computer Sinclair made, from the ZX80 to the QL, on your Mac. Switch one on and type, load a tape, or take the whole thing apart while it runs.")
                     .font(.title3).foregroundStyle(.white.opacity(0.65)).fixedSize(horizontal: false, vertical: true).frame(maxWidth: 480, alignment: .leading)
                 HStack(spacing: 10) {
-                    Button { go { Fleet.shared.new(model: chosen.id) } } label: { Label("Switch On the \(Self.short(chosen))", systemImage: "power").frame(minWidth: 190) }
+                    Button { go { Fleet.shared.new(model: chosen.id) } } label: { Label("Switch On the \(chosen.short)", systemImage: "power").frame(minWidth: 190) }
                         .buttonStyle(.borderedProminent).tint(.red).keyboardShortcut(.defaultAction).help("Open one in a window")
                     Button { Machine.openFile(); if Fleet.shared.front.isOn { go {} } } label: { Label("Open a File…", systemImage: "folder") }
                         .buttonStyle(.bordered).help("A tape, disc, cartridge, snapshot or program")
@@ -61,7 +61,6 @@ struct WelcomeScreen: View {
             LiveScreen(model: chosen.id).id(chosen.id).frame(width: 280, height: 210).padding(.trailing, 70)
         }
     }
-    static func short(_ m: Model) -> String { m.name.replacingOccurrences(of: "ZX Spectrum", with: "Spectrum").replacingOccurrences(of: "Sinclair QL", with: "QL").replacingOccurrences(of: "Timex Sinclair 1000", with: "TS1000") }
 
     // MARK: The parts
 
@@ -130,7 +129,7 @@ private struct MachineRail: View {
                                 Circle().fill(on ? Color.red : Color(white: 0.55)).frame(width: on ? 11 : 7, height: on ? 11 : 7)
                             }.frame(height: 12)
                             Text(i == 0 || models[i - 1].year != m.year ? String(m.year) : " ").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                            Text(WelcomeScreen.short(m)).font(.caption.weight(on ? .bold : .regular)).foregroundStyle(on ? .white : .secondary).lineLimit(1).minimumScaleFactor(0.75)
+                            Text(m.short).font(.caption.weight(on ? .bold : .regular)).foregroundStyle(on ? .white : .secondary).lineLimit(1).minimumScaleFactor(0.75)
                         }.frame(maxWidth: .infinity).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain).help(on ? "Click again to switch it on" : m.about)
@@ -353,23 +352,6 @@ struct LiveScreen: View {
         }
         .onDisappear { host?.shutDown(); host = nil }
     }
-}
-
-/// What MacSpectrum shows when it opens.
-enum LaunchScreen: String, CaseIterable, Identifiable {
-    case welcome, console, library, network
-    var id: String { rawValue }
-    static let key = "launchScreen"
-    var title: String {
-        switch self {
-        case .welcome: "The Welcome Screen"
-        case .console: "A Computer"
-        case .library: "The Game Library"
-        case .network: "The Network Studio"
-        }
-    }
-    static var preference: LaunchScreen { AppSettings.store.string(forKey: key).flatMap(LaunchScreen.init) ?? .welcome }
-    nonisolated static let atLaunch: LaunchScreen = AppSettings.store.string(forKey: key).flatMap(LaunchScreen.init) ?? .welcome
 }
 
 /// With the welcome screen as the opening screen, MacSpectrum's a place to

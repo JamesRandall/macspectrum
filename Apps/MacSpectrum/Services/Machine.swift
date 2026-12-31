@@ -1,8 +1,7 @@
-import AppKit
+import Foundation
+import Observation
 import SinclairAgent
 import SinclairKit
-import SwiftUI
-import UniformTypeIdentifiers
 
 /// A computer and its window (or its place on a network): what the menus,
 /// toolbar, library and agents all work.
@@ -252,7 +251,7 @@ final class Machine: Identifiable {
     /// What can't be written where it is has a copy that can.
     private func workingFile(_ u: URL) -> URL {
         let e = u.pathExtension.lowercased()
-        if Self.driveTypes.contains(e), FileManager.default.isWritableFile(atPath: u.path), !u.path.hasPrefix(Bundle.main.bundlePath) { return u }
+        if Self.driveTypes.contains(e), FileManager.default.isWritableFile(atPath: u.path), !u.path.hasPrefix(Platform.appFolder) { return u }
         return AppSettings.folder("Discs").appendingPathComponent(u.deletingPathExtension().lastPathComponent + "." + (Self.driveTypes.contains(e) ? e : model.family == .ql ? "mdv" : model.id == "plus3" ? "dsk" : "mdr"))
     }
 
@@ -303,7 +302,7 @@ final class Machine: Identifiable {
         }
         if network == nil {
             AppSettings.shared.remember(u)
-            if !AppSettings.isSelfTest { NSDocumentController.shared.noteNewRecentDocumentURL(u) }
+            if !AppSettings.isSelfTest { Platform.noteRecent(u) }
         }
         InputCenter.shared.releaseKeys()
         mediaNumber += 1
@@ -318,16 +317,10 @@ final class Machine: Identifiable {
         self.do { _ = try start(u, run: false, drive: drive); say("Put in \(GameLibrary.shared.title(for: u))") }
     }
 
-    private static func choose(_ types: [String], _ message: String) -> URL? {
-        let p = NSOpenPanel()
-        p.allowedContentTypes = types.compactMap { UTType(filenameExtension: $0) }
-        p.message = message
-        return p.runModal() == .OK ? p.url : nil
-    }
     /// The File menu's Open: in the machine in front, or a new one.
-    static func openFile() { if let u = choose(mediaTypes + [stateType], "Choose a tape, disc, cartridge, snapshot or program") { Fleet.shared.current.open(u) } }
-    func insertTape() { if let u = Self.choose(Self.tapeTypes + ["zip"], "Choose the tape to put in") { insert(u) } }
-    func insertDrive(_ d: Int) { if let u = Self.choose(Self.driveTypes + ["zip"], "Choose what to put in \(driveName(d).lowercased())") { insert(u, drive: d) } }
+    static func openFile(_ then: @escaping @MainActor () -> Void = {}) { Platform.choose(mediaTypes + [stateType], "Choose a tape, disc, cartridge, snapshot or program") { Fleet.shared.current.open($0); then() } }
+    func insertTape() { Platform.choose(Self.tapeTypes + ["zip"], "Choose the tape to put in") { [self] in insert($0) } }
+    func insertDrive(_ d: Int) { Platform.choose(Self.driveTypes + ["zip"], "Choose what to put in \(driveName(d).lowercased())") { [self] in insert($0, drive: d) } }
 
     /// The other sides of a game that has several, beside this one.
     func otherSides(_ m: Media?) -> [URL] {
@@ -349,13 +342,11 @@ final class Machine: Identifiable {
     }
     /// What's been recorded becomes a tape in a file.
     func saveRecording() {
-        let p = NSSavePanel()
         let e = model.family == .spectrum ? "tzx" : model.id == "zx80" ? "o" : "p"
-        p.allowedContentTypes = [UTType(filenameExtension: e)].compactMap(\.self)
-        p.nameFieldStringValue = "My Tape.\(e)"
-        guard p.runModal() == .OK, let u = p.url else { return }
-        deck("finish", ["path": u.path])
-        if error == nil { tape = Media(url: u, file: u) }
+        Platform.save(as: "My Tape.\(e)", types: [e]) { [self] u in
+            deck("finish", ["path": u.path])
+            if error == nil { tape = Media(url: u, file: u) }
+        }
     }
 
     func eject(_ drive: Int) {
@@ -369,12 +360,7 @@ final class Machine: Identifiable {
     /// A new, formatted disc or cartridge, in a file.
     func newDisc(_ drive: Int) {
         let e = model.family == .ql ? "mdv" : model.id == "plus3" ? "dsk" : "mdr"
-        let p = NSSavePanel()
-        p.allowedContentTypes = [UTType(filenameExtension: e)].compactMap(\.self)
-        p.nameFieldStringValue = "\(e == "dsk" ? "My Disc" : "My Cartridge").\(e)"
-        p.message = "Where the new \(e == "dsk" ? "disc" : "cartridge")’s kept"
-        guard p.runModal() == .OK, let u = p.url else { return }
-        blank(u, drive)
+        Platform.save(as: "\(e == "dsk" ? "My Disc" : "My Cartridge").\(e)", types: [e], "Where the new \(e == "dsk" ? "disc" : "cartridge")’s kept") { [self] in blank($0, drive) }
     }
     func blank(_ u: URL, _ drive: Int) {
         guard let h = switchOn() else { return }
@@ -401,16 +387,14 @@ final class Machine: Identifiable {
 
     /// Types what's on the clipboard.
     func paste() {
-        guard let s = NSPasteboard.general.string(forType: .string), !s.isEmpty else { return }
-        type(s)
+        Platform.paste { [self] in type($0) }
     }
     func type(_ s: String) { host?.send { _ = try? $0.command("type", ["text": s]) } }
     func stopTyping() { host?.send { _ = try? $0.command("stop_typing") } }
     /// Copies the words on the screen.
     func copyText() {
         guard let h = host, let t = try? h.ask({ $0.object("screen_text")["text"] as? String ?? "" }) else { return }
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(t, forType: .string)
+        Platform.copy(t)
         say("Copied the text")
     }
 
@@ -530,14 +514,12 @@ final class Machine: Identifiable {
     /// As a state, or as a snapshot other emulators can read.
     func saveStateAs(snapshot: Bool = false) {
         guard let h = host else { return }
-        let p = NSSavePanel()
         let e = !snapshot ? [Self.stateType] : model.family == .spectrum ? ["z80", "sna"] : model.id == "zx80" ? ["o"] : ["p"]
-        p.allowedContentTypes = e.compactMap { UTType(filenameExtension: $0) }
-        p.nameFieldStringValue = "\(title).\(e[0])"
-        guard p.runModal() == .OK, let u = p.url else { return }
-        self.do { if snapshot { _ = try h.ask { try $0.command("save_snapshot", ["path": u.path]) } } else { try saveState(u) } }
+        Platform.save(as: "\(title).\(e[0])", types: e) { [self] u in
+            self.do { if snapshot { _ = try h.ask { try $0.command("save_snapshot", ["path": u.path]) } } else { try saveState(u) } }
+        }
     }
-    func loadStateFrom() { if let u = Self.choose([Self.stateType] + Self.snapshotTypes, "Choose a state or snapshot") { open(u) } }
+    func loadStateFrom() { Platform.choose([Self.stateType] + Self.snapshotTypes, "Choose a state or snapshot") { [self] in open($0) } }
 
     // MARK: Pictures and movies
 
@@ -554,8 +536,7 @@ final class Machine: Identifiable {
     }
     func copyScreenshot() {
         guard let i = host?.published.picture.television else { return }
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.writeObjects([NSImage(cgImage: i, size: .zero)])
+        Platform.copy(i)
         say("Copied")
     }
     func toggleRecording() {
@@ -581,9 +562,9 @@ final class Machine: Identifiable {
 
 /// One of a game's last five saves.
 struct QuickSave: Identifiable {
-    let url: URL, date: Date, image: NSImage?
+    let url: URL, date: Date, image: PlatformImage?
     var id: URL { url }
-    @MainActor private static var cache: [URL: NSImage] = [:]
+    @MainActor private static var cache: [URL: PlatformImage] = [:]
 
     /// The newest first. (Those for BASIC, without a game, are together.)
     @MainActor static func all(_ program: URL?) -> [QuickSave] {
@@ -595,9 +576,9 @@ struct QuickSave: Identifiable {
             return QuickSave(url: u, date: Date(timeIntervalSince1970: t / 1000), image: cache[u])
         }.sorted { $0.date > $1.date }
     }
-    static func picture(_ u: URL) -> NSImage? {
+    @MainActor static func picture(_ u: URL) -> PlatformImage? {
         guard let d = try? Data(contentsOf: u), let nl = d.firstIndex(of: 0x0A), let i = try? JSONSerialization.jsonObject(with: d[..<nl]) as? [String: Any],
               let p = (i["picture"] as? String).flatMap({ Data(base64Encoded: $0) }) else { return nil }
-        return NSImage(data: p)
+        return Platform.image(from: p)
     }
 }

@@ -1,0 +1,5 @@
+Description: Sinclair computers emulator: ZX80, ZX81, ZX Spectrum and QL
+ MacSpectrum emulates every Sinclair computer, and what plugged into them. It
+ has a game library, save states and rewind, a printer, a debugger that steps
+ backwards through machine code or BASIC, a studio for several machines on one
+ network, and an MCP server for AI agents (macspectrum-mcp).

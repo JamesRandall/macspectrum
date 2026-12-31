@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The files MacSpectrum opens, for the desktop's file manager. (BASIC's type is the desktop's own already.) -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-macspectrum-tape">
+    <comment>Sinclair tape image</comment>
+    <generic-icon name="media-tape"/>
+    <glob pattern="*.tap"/>
+    <glob pattern="*.tzx"/>
+    <glob pattern="*.csw"/>
+    <glob pattern="*.pzx"/>
+  </mime-type>
+  <mime-type type="application/x-macspectrum-zx81">
+    <comment>ZX80 or ZX81 program</comment>
+    <generic-icon name="application-x-generic"/>
+    <glob pattern="*.p"/>
+    <glob pattern="*.81"/>
+    <glob pattern="*.o" weight="40"/>
+    <glob pattern="*.80"/>
+    <glob pattern="*.p81"/>
+  </mime-type>
+  <mime-type type="application/x-macspectrum-plus3-disc">
+    <comment>Spectrum +3 disc image</comment>
+    <generic-icon name="media-floppy"/>
+    <glob pattern="*.dsk"/>
+    <glob pattern="*.edsk"/>
+  </mime-type>
+  <mime-type type="application/x-macspectrum-disc">
+    <comment>TR-DOS, DISCiPLE or Opus disc image</comment>
+    <generic-icon name="media-floppy"/>
+    <glob pattern="*.trd"/>
+    <glob pattern="*.scl"/>
+    <glob pattern="*.mgt"/>
+    <glob pattern="*.opd"/>
+    <glob pattern="*.opu"/>
+  </mime-type>
+  <mime-type type="application/x-macspectrum-microdrive">
+    <comment>Microdrive cartridge</comment>
+    <generic-icon name="media-floppy"/>
+    <glob pattern="*.mdr"/>
+    <glob pattern="*.mdv"/>
+  </mime-type>
+  <mime-type type="application/x-macspectrum-snapshot">
+    <comment>Spectrum snapshot</comment>
+    <generic-icon name="application-x-generic"/>
+    <glob pattern="*.z80"/>
+    <glob pattern="*.sna"/>
+    <glob pattern="*.szx"/>
+  </mime-type>
+  <mime-type type="application/x-macspectrum-state">
+    <comment>MacSpectrum save state</comment>
+    <generic-icon name="application-x-generic"/>
+    <glob pattern="*.macspectrumstate"/>
+  </mime-type>
+  <mime-type type="application/x-macspectrum-network">
+    <comment>MacSpectrum network</comment>
+    <generic-icon name="application-x-generic"/>
+    <glob pattern="*.macspectrumnetwork"/>
+  </mime-type>
+  <mime-type type="text/x-asm">
+    <comment>Assembly source</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.asm"/>
+  </mime-type>
+</mime-info>

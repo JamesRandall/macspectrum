@@ -141,7 +141,7 @@ private struct StationCard: View {
                 Text(machine.station ?? "").font(.callout.weight(.semibold)).lineLimit(1)
                 Spacer(minLength: 0)
                 if machine.stopReason != nil { Image(systemName: "ladybug.fill").foregroundStyle(.red) }
-                Text(WelcomeScreen.short(machine.model)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Text(machine.model.short).font(.caption).foregroundStyle(.secondary).lineLimit(1)
             }
         }
         .padding(8)

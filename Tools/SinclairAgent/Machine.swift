@@ -126,17 +126,25 @@ public final class HeadlessMachine: AgentMachine, @unchecked Sendable {
 }
 
 public enum AgentPaths {
+    #if os(Linux)
+    /// The XDG data folder's.
+    public static var supportDirectory: String {
+        let data = ProcessInfo.processInfo.environment["XDG_DATA_HOME"].flatMap { $0.hasPrefix("/") ? $0 : nil } ?? NSHomeDirectory() + "/.local/share"
+        return data + "/MacSpectrum"
+    }
+    #else
     public static var supportDirectory: String {
         NSHomeDirectory() + "/Library/Application Support/MacSpectrum"
     }
+    #endif
 
-    /// The folder of ROMs: MACSPECTRUM_ROMS, beside this program in the app, or in the source tree.
+    /// The folder of ROMs: MACSPECTRUM_ROMS, beside this program in the app (or, on Linux, its share folder), or in the source tree.
     public static var roms: URL? {
         if let p = ProcessInfo.processInfo.environment["MACSPECTRUM_ROMS"], !p.isEmpty { return URL(fileURLWithPath: (p as NSString).expandingTildeInPath) }
         var up = (Bundle.main.executableURL ?? URL(fileURLWithPath: CommandLine.arguments[0])).resolvingSymlinksInPath().deletingLastPathComponent()
         var places: [URL] = []
         for _ in 0..<9 {
-            places += [up.appendingPathComponent("Resources/roms"), up.appendingPathComponent("resources/roms")]
+            places += [up.appendingPathComponent("Resources/roms"), up.appendingPathComponent("resources/roms"), up.appendingPathComponent("share/roms")]
             up.deleteLastPathComponent()
         }
         return places.first { FileManager.default.fileExists(atPath: $0.appendingPathComponent("48.rom").path) }

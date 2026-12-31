@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.accidentalfish.MacSpectrum</id>
+  <name>MacSpectrum</name>
+  <summary>Every Sinclair computer, from the ZX80 to the QL</summary>
+  <developer id="com.jamesdrandall">
+    <name>James Randall</name>
+  </developer>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <url type="homepage">https://github.com/JamesRandall/macspectrum</url>
+  <url type="bugtracker">https://github.com/JamesRandall/macspectrum/issues</url>
+  <launchable type="desktop-id">com.accidentalfish.MacSpectrum.desktop</launchable>
+  <description>
+    <p>
+      The ZX80, the ZX81, every ZX Spectrum and the QL, with what plugged into
+      them. Switch one on and type, load a tape, or take the whole thing apart
+      while it runs. It comes with seven programs of its own, and plays the
+      tapes, discs and cartridges you own.
+    </p>
+    <ul>
+      <li>A game library, with your own covers, and tapes that load in seconds</li>
+      <li>Save states, rewind, screenshots and movies</li>
+      <li>A debugger that steps backwards, through machine code or BASIC</li>
+      <li>A studio for up to sixteen machines on one wire</li>
+      <li>Tools for AI agents to work the machine you're watching</li>
+    </ul>
+  </description>
+  <categories>
+    <category>Game</category>
+    <category>Emulator</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <provides>
+    <binary>macspectrum</binary>
+    <mediatype>application/x-macspectrum-tape</mediatype>
+    <mediatype>application/x-macspectrum-zx81</mediatype>
+    <mediatype>application/x-macspectrum-plus3-disc</mediatype>
+    <mediatype>application/x-macspectrum-disc</mediatype>
+    <mediatype>application/x-macspectrum-microdrive</mediatype>
+    <mediatype>application/x-macspectrum-snapshot</mediatype>
+    <mediatype>application/x-macspectrum-state</mediatype>
+    <mediatype>application/x-macspectrum-network</mediatype>
+  </provides>
+  <requires>
+    <display_length compare="ge">768</display_length>
+  </requires>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+    <control>gamepad</control>
+  </supports>
+</component>

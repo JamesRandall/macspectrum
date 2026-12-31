@@ -1,7 +1,9 @@
-import QuartzCore
+import Foundation
+import Observation
 import SinclairKit
-import SwiftUI
-import UniformTypeIdentifiers
+#if os(macOS)
+import QuartzCore
+#endif
 
 /// A network to start from.
 struct NetworkTemplate: Identifiable {
@@ -140,7 +142,7 @@ final class NetworkSession {
         guard stations.count < 16, let x = Model.named(model) else { return nil }
         let m = Machine(id: UUID(), network: runner)
         m.model = x
-        m.station = n ?? "\(WelcomeScreen.short(x)) \(stations.count + 1)"
+        m.station = n ?? "\(x.short) \(stations.count + 1)"
         m.fitted = options ?? (x.family == .spectrum ? ["if1": true] : [:])
         guard m.switchOn() != nil else { error = m.error; return nil }
         if paused { m.pause() }
@@ -198,16 +200,12 @@ final class NetworkSession {
     }
     func save() {
         guard file == nil else { attempt { try write(file!) }; return }
-        let p = NSSavePanel()
-        p.allowedContentTypes = [UTType(filenameExtension: Self.fileType)].compactMap(\.self)
-        p.nameFieldStringValue = "\(name).\(Self.fileType)"
-        guard p.runModal() == .OK, let u = p.url else { return }
-        attempt { try write(u); (file, name) = (u, u.deletingPathExtension().lastPathComponent) }
+        Platform.save(as: "\(name).\(Self.fileType)", types: [Self.fileType]) { [self] u in
+            attempt { try write(u); (file, name) = (u, u.deletingPathExtension().lastPathComponent) }
+        }
     }
     func openFile() {
-        let p = NSOpenPanel()
-        p.allowedContentTypes = [UTType(filenameExtension: Self.fileType)].compactMap(\.self)
-        if p.runModal() == .OK, let u = p.url { Windows.open(.network); open(u) }
+        Platform.choose([Self.fileType]) { [self] u in Windows.open(.network); open(u) }
     }
     func open(_ u: URL) {
         attempt {

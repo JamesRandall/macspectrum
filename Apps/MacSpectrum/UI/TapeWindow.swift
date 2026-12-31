@@ -1,8 +1,6 @@
 import SinclairKit
 import SwiftUI
 
-typealias JSON = [String: Any]
-
 /// The tape deck: a counter, what's on the tape, and recording.
 struct TapeWindow: View {
     @State private var fleet = Fleet.shared

@@ -1,4 +1,6 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#endif
 import Foundation
 import SinclairKit
 
@@ -345,7 +347,7 @@ public final class SinclairTools: ToolProvider {
         passes("disc", "What's in a disc drive or Microdrive, or do something with it: copy files out or in, or start a blank one. Which drives there are depends on the model and what's fitted.",
                ["drive": number("0 is the first, 1 the second…: disc drives, then the Interface 1's Microdrives"), "do": choice("What to do (nothing: say what's in it)", ["eject", "blank", "protect", "save", "add", "extract", "delete", "rename"]),
                 "name": text("For extract, delete and rename: the file on the disc or cartridge. For add: what to call it"),
-                "path": text("On the Mac. For save: where to keep the whole disc or cartridge. For add: what to put on it (a .bas becomes a program, a tape each thing that's on it, anything else code). For extract: where to put it (a name ending .bas gets a program as text, or .tap a tape)"),
+                "path": text("On this computer. For save: where to keep the whole disc or cartridge. For add: what to put on it (a .bas becomes a program, a tape each thing that's on it, anything else code). For extract: where to put it (a name ending .bas gets a program as text, or .tap a tape)"),
                 "to": text("For rename: its new name"), "title": text("For blank: a cartridge's name"), "on": flag("For protect: write-protected or not (true)"),
                 "address": number("For add: where code loads (32768)"), "line": number("For add: the line a program starts itself from")]),
         Tool(name: "printer_output", about: "What the computer has printed: characters, and a ZX Printer's (or Alphacom's, or Timex's) paper as a picture. BASIC prints with LPRINT, LLIST and COPY.",
