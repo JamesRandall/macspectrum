@@ -286,8 +286,39 @@ final class EmulatorHost: @unchecked Sendable {
     private func saveDrives() {
         for d in 0..<2 where unsaved[d] {
             unsaved[d] = false
-            guard let u = locked({ driveFiles[d] }), let data = s.driveImage(d) else { continue }
-            do { try data.write(to: u, options: .atomic); onDriveSaved?(u, nil) } catch { onDriveSaved?(u, error) }
+            save(s, d)
+        }
+    }
+    private func save(_ s: Sinclair, _ d: Int) {
+        guard let u = locked({ driveFiles[d] }), let data = s.driveImage(d) else { return }
+        do { try data.write(to: u, options: .atomic); onDriveSaved?(u, nil) } catch { onDriveSaved?(u, error) }
+    }
+
+    // MARK: What agents do to discs
+
+    /// Where the discs were kept when each snapshot was taken. (Only used on the emulation thread.)
+    private var filesThen: [String: [URL?]] = [:]
+    /// A drive as the core has it, from 0.
+    static func drive(_ v: Any?) -> Int { (v as? String)?.uppercased() == "B" ? 1 : max(0, v as? Int ?? 0) }
+    /// What's been written to a disc in the last moment, before something else goes in. (On the emulation thread.)
+    func keep(_ s: Sinclair, _ d: Int) { if s.driveWrites(d) > 0 { save(s, d) } }
+    /// An agent's command. If it leaves something else in a drive, the file that was there isn't its to write to:
+    /// that's somebody's disc. Says which drives those were.
+    func command(_ name: String, _ a: [String: Any]) throws -> (result: Any, gone: [Int]) {
+        try ask { [self] s in
+            let now = locked { driveFiles }, snapshot = a["name"] as? String ?? "snapshot"
+            var gone: [Int] = switch (name, a["do"] as? String) {
+            case ("disc", "eject"), ("disc", "blank"): [Self.drive(a["drive"])]
+            // (The discs are put back as they were, which may not be the ones that are in.)
+            case ("restore", _): filesThen[snapshot].map { then in now.indices.filter { d in then[d] != now[d] } } ?? []
+            default: []
+            }
+            gone = gone.filter { now.indices.contains($0) && now[$0] != nil }
+            for d in gone { keep(s, d) }
+            let r = try s.command(name, a)
+            if name == "keep" { filesThen[snapshot] = now }
+            for d in gone { setDriveFile(d, nil) }
+            return (r, gone)
         }
     }
 

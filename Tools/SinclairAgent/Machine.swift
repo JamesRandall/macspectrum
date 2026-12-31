@@ -9,6 +9,8 @@ import Foundation
 public protocol AgentMachine: AnyObject {
     /// Uses the computer between slices of emulation.
     func use<T>(_ body: @escaping (Sinclair) throws -> T) throws -> T
+    /// One of the core's commands. (An app has files to look after, for some.)
+    func command(_ name: String, _ a: [String: Any]) throws -> Any
     /// Runs on for up to so many emulated seconds, holding these keys, paused or not; then it's as it was.
     /// Returns why the debugger stopped it, if it did.
     ///
@@ -36,6 +38,9 @@ public protocol AgentMachine: AnyObject {
     /// Swaps it for another model, switched on. The default gives the core "set_machine".
     /// For an app that has more to do, such as remembering which.
     func setModel(_ id: String) throws
+}
+extension AgentMachine {
+    public func command(_ name: String, _ a: [String: Any]) throws -> Any { try use { try $0.command(name, a) } }
 }
 
 /// One of the computers that are on.

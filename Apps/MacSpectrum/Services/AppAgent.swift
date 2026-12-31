@@ -117,6 +117,11 @@ final class MachineAgent: AgentMachine, AgentRecorder, @unchecked Sendable {
     }
 
     func use<T>(_ body: @escaping (Sinclair) throws -> T) throws -> T { try host().ask(body) }
+    func command(_ name: String, _ a: [String: Any]) throws -> Any {
+        let (r, gone) = try host().command(name, a)
+        if !gone.isEmpty { try main { try machine().forget(gone) } }
+        return r
+    }
     func advance(seconds: Double, input: Keys?) throws -> [String: Any]? { try host().advance(seconds: seconds, input: input) }
     func setRunning(_ running: Bool) throws {
         try host().isPaused = !running
@@ -135,7 +140,7 @@ final class MachineAgent: AgentMachine, AgentRecorder, @unchecked Sendable {
     }
     var isRunning: Bool { (try? !host().isPaused) ?? false }
     func open(_ path: String, _ a: [String: Any]) throws -> Any {
-        try main { try machine().start(URL(fileURLWithPath: path), run: a["start"] as? Bool ?? true, drive: a["drive"] as? Int ?? 0, more: a) }
+        try main { try machine().start(URL(fileURLWithPath: path), run: a["start"] as? Bool ?? true, drive: EmulatorHost.drive(a["drive"]), more: a) }
     }
 
     // MARK: AgentRecorder

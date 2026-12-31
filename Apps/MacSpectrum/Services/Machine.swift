@@ -258,6 +258,7 @@ final class Machine: Identifiable {
     /// Puts a file in and (unless told not to) starts it. Says what it was.
     @discardableResult
     func start(_ u: URL, run: Bool = true, drive: Int = 0, more: [String: Any] = [:]) throws -> Any {
+        guard drives.indices.contains(drive) else { throw SinclairError("A file can go in drive 0 or 1.") }
         let e = u.pathExtension.lowercased()
         guard e != Self.stateType else { try loadState(u); return ["kind": "state", "name": u.lastPathComponent] }
         guard FileManager.default.isReadableFile(atPath: u.path) else { throw SinclairError("“\(u.lastPathComponent)” can’t be read.") }
@@ -275,8 +276,9 @@ final class Machine: Identifiable {
         let isDrive = Self.driveTypes.contains(e) || ["disc", "microdrive"].contains(about?["kind"] as? String ?? "")
         let file = isDrive ? workingFile(u) : u
         let from = file != u && FileManager.default.fileExists(atPath: file.path) ? file : u
-        let a = more.merging(["path": from.path, "start": run, "drive": drive]) { x, _ in x }
+        let a = more.merging(["path": from.path, "start": run, "drive": drive]) { _, y in y }
         let (r, now) = try h.ask { s -> ([String: Any], Model) in
+            h.keep(s, drive)
             let r = try s.command("open", a) as? [String: Any] ?? [:]
             if ["disc", "microdrive"].contains(r["kind"] as? String ?? "") { h.setDriveFile(drive, file) }
             return (r, s.model)
@@ -349,10 +351,15 @@ final class Machine: Identifiable {
         }
     }
 
+    /// An agent's taken these out, or put something else in.
+    func forget(_ gone: [Int]) {
+        for d in gone { drives[d] = nil }
+        mediaNumber += 1
+    }
     func eject(_ drive: Int) {
         guard let h = host else { return }
         self.do {
-            _ = try h.ask { s in _ = try s.command("disc", ["drive": drive, "do": "eject"]); h.setDriveFile(drive, nil) }
+            _ = try h.ask { s in h.keep(s, drive); _ = try s.command("disc", ["drive": drive, "do": "eject"]); h.setDriveFile(drive, nil) }
             drives[drive] = nil
             mediaNumber += 1
         }

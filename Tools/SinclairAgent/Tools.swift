@@ -37,7 +37,7 @@ final class AgentSession {
     private(set) var isStopped = false
     init(_ m: AgentMachine) { machine = m }
 
-    func command(_ name: String, _ a: [String: Any] = [:]) throws -> Any { try machine.use { try $0.command(name, a) } }
+    func command(_ name: String, _ a: [String: Any] = [:]) throws -> Any { try machine.command(name, a) }
 
     /// Where it is now, in a line or two.
     func place(_ why: [String: Any]?) throws -> [String: Any] {

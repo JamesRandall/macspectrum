@@ -213,6 +213,14 @@ enum SelfTest {
             let l = (try? Sinclair.command("look", ["path": u.path])) as? JSON
             check("\(ext): it's in the file", (l?["files"] as? [JSON])?.contains { ($0["name"] as? String)?.lowercased().hasPrefix("ondisc") == true } == true, "\(l?["files"] ?? "") \(x.error ?? "")")
             Windows.open(.drives); await wait(0.9); await shoot(.drives, "drives-\(ext)"); Windows.close(.drives)
+            // An agent that puts a blank in mustn't have what it writes next go over somebody's file.
+            do {
+                let was = try Data(contentsOf: u), note = folder.appendingPathComponent("Note.bin")
+                try Data("Dear diary".utf8).write(to: note)
+                for a: JSON in [["do": "blank", "drive": 0], ["do": "add", "drive": 0, "path": note.path, "name": "note"]] { if let r = try x.host?.command("disc", a) { x.forget(r.gone) } }
+                await wait(2.5)
+                check("\(ext): it's safe after an agent's blank", try Data(contentsOf: u) == was && x.drives[0] == nil)
+            } catch { check("\(ext): an agent's blank", false, "\(error)") }
             Fleet.shared.close(x)
         }
 
