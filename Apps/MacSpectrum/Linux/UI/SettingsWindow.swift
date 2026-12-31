@@ -43,6 +43,7 @@ enum SettingsWindow {
         PreferencesPage {
             PreferencesGroup {
                 choice("When \(App.name) opens, show", nil, LaunchScreen.allCases.map { ($0, $0.title) }, LaunchScreen.preference) { AppSettings.store.set($0.rawValue, forKey: LaunchScreen.key) }
+                Updates.row()
                 pick("A new window is a", nil, Model.all.map { ($0.id, $0.name) }, \.model)
             }
             PreferencesGroup(title: "Loading") {

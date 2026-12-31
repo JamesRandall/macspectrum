@@ -71,7 +71,7 @@ In `Apps/MacSpectrum/Linux`:
 - **The Network Studio's** machines are on one drawing: the arrows go from one to another, and Return opens it.
 - **Files and folders** are asked for separately by the library, as GTK has a dialog for each. Copying several files off a disc asks where for one after another.
 - **Quick Look.** Files has nothing like the Mac's extension, so there's none: tapes and discs show what's in them once they're open.
-- **Updates.** There's no Sparkle: Check for Updates asks GitHub for the latest release and, if it's newer, offers its page.
+- **Updates.** There's no Sparkle, and nothing installs itself. Once a day the app asks GitHub for the latest release, and shows a notification if it's newer, which opens its page; Settings ▸ General turns that off. Check for Updates asks there and then.
 - `Services/Screenshots.swift`, which takes the documentation's pictures, is only for the Mac.
 
 ## Testing it where no one sees

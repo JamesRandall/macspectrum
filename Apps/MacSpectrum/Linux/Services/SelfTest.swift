@@ -52,6 +52,7 @@ enum SelfTest {
         let activity = ProcessInfo.processInfo.beginActivity(options: .userInitiated, reason: "Testing")
         Task {
             await run()
+            Updates.test { check($0, $1) }
             ProcessInfo.processInfo.endActivity(activity)
             check("finished", true)
             Application.shared.quit()
@@ -194,7 +195,8 @@ enum SelfTest {
         m.fit("zxprinter", true)
         check("fits a printer", m.error == nil, m.error ?? "")
         try? h.ask { _ = try $0.command("set_listing", ["text": "10 FOR i=1 TO 9: LPRINT \"Printed by a Spectrum \";i: NEXT i\n20 PLOT 20,60: DRAW 200,0: DRAW -100,90: DRAW -100,-90: COPY\n", "run": true]) }
-        check("prints", await until(8) { PrintCentre.shared.dots.count >= 32 * 200 }, "\(PrintCentre.shared.dots.count / 32) rows")
+        check("prints", await until(15) { // (At its own speed, which is 21 rows a second.)
+            PrintCentre.shared.dots.count >= 32 * 200 }, "\(PrintCentre.shared.dots.count / 32) rows")
         Windows.open(.printer); await wait(0.6); await shoot(.printer)
         check("prints to a PDF", PrintCentre.shared.pdf.count > 1000)
 
